@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const here=path.dirname(fileURLToPath(import.meta.url));
+const root=path.resolve(here,'..');
+test('Prisma schema and server entry point exist',()=>{assert.ok(fs.existsSync(path.join(root,'prisma','schema.prisma')));assert.ok(fs.existsSync(path.join(root,'src','server.js')));});
+test('SQLite is configured without an external database host',()=>{const env=fs.readFileSync(path.join(root,'.env.example'),'utf8');assert.match(env,/DATABASE_URL="file:\.\/dev\.db"/);});
+test('Frontend and backend are separate applications',()=>{const project=path.resolve(root,'..');assert.ok(fs.existsSync(path.join(project,'frontend','package.json')));assert.ok(fs.existsSync(path.join(project,'frontend','src','main.jsx')));});

@@ -1,0 +1,15 @@
+node_modules/
+**/node_modules/
+frontend/dist/
+backend/.env
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+backend/uploads/*
+!backend/uploads/.gitkeep
+.DS_Store
+backend/.env
+backend/prisma/dev.db
+backend/prisma/dev-backup.db
+backend/sqlite-client/
+backend/node_modules/
+frontend/node_modules/
