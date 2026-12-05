@@ -1,179 +1,238 @@
 # Gather — Community Discussion Forum with Real-Time Chat
 
-A student-friendly, professional full-stack community platform with a separated React frontend and Express backend. It uses SQLite through Prisma, so **you do not need to install MySQL/PostgreSQL or Docker**.
+A full-stack community platform where members can publish discussions, comment, vote, bookmark posts and communicate through real-time chat. The project uses a React + Vite frontend, an Express + Socket.IO backend, Prisma ORM and PostgreSQL hosted on Neon.
+
+## Live demo
+
+- **Frontend:** https://community-discussion-forum-real-time-ch-cloud-assignment-portal.vercel.app/
+- **Backend API:** https://community-discussion-forum-real-time-chat.onrender.com
+- **GitHub:** https://github.com/Ayushman7985-outlook/Community-Discussion-Forum-Real-Time-Chat
+
+The backend health endpoint is available at `/api/health`.
+
+## Features
+
+- User registration and login with bcrypt password hashing and JWT authentication
+- Member, Moderator and Admin roles
+- Community feed with categories, tags, search and pagination
+- Create, edit and delete posts
+- Threaded comments and replies
+- Upvotes, downvotes and bookmarks
+- Real-time public chat rooms and member-to-member direct messages
+- Online presence and typing indicators using Socket.IO
+- Notifications for replies
+- Post reporting and moderation queue
+- Admin dashboard with member role management and ban/unban controls
+- Profile editing
+- Responsive interface for desktop and mobile
 
 ## Technology stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 18, Vite, React Router, CSS |
+| Frontend | React 18, Vite, React Router, Axios, CSS |
 | Backend | Node.js, Express.js |
-| Database | SQLite (local file) + Prisma ORM |
-| Authentication | bcrypt password hashing + JWT |
-| Real-time | Socket.IO (authenticated connections) |
-| Validation/security | Zod, Helmet, CORS, rate limiting |
-| Uploads | Multer, local image storage |
-
-## Features
-
-- Registration, login, JWT-protected routes and password hashing
-- Member, Moderator and Admin roles
-- Community feed, categories, tags, search and pagination
-- Create, edit and delete posts; threaded comments and replies
-- Upvotes/downvotes and bookmarks
-- Real-time public channels and member-to-member direct messages
-- Online presence and typing indicators
-- Notification inbox for replies
-- Report posts, moderator report queue, remove/dismiss actions
-- Admin dashboard, member role management and account ban/unban
-- Profile editing and optional image upload endpoint
-- Responsive layout for desktop and mobile
+| Database | PostgreSQL hosted on Neon |
+| ORM | Prisma 6 |
+| Authentication | JWT and bcryptjs |
+| Real-time communication | Socket.IO |
+| Validation and security | Zod, Helmet, CORS, express-rate-limit |
+| Deployment | Vercel (frontend), Render (backend), Neon (database) |
 
 ## Requirements
 
-- Windows 10/11
-- Node.js **20 LTS or newer** (includes npm)
-- VS Code (recommended)
-- Internet connection for the first dependency installation
+- Windows 10/11, macOS or Linux
+- Node.js 20 LTS or newer (npm included)
+- Git
+- A PostgreSQL database (a Neon project is used by the deployed application)
 
-No separate database server, Docker, Redis or paid API is required.
+You do not need to install Docker or run a local database server if you use Neon for development.
 
-## First-time setup (Windows PowerShell)
+## Run locally
 
-**Optional one-command setup:** from the extracted project root, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` and then `./SETUP-WINDOWS.ps1`. This installs dependencies, creates the local SQLite database, and seeds the demo data. You can also follow the manual steps below.
+### 1. Clone the repository
 
-1. Extract this ZIP to a normal folder, for example `Documents\Community-Discussion-Forum-Pro`.
-2. Open that folder in VS Code (`File → Open Folder`).
-3. Open `Terminal → New Terminal` and run the following commands one at a time.
+```powershell
+git clone https://github.com/Ayushman7985-outlook/Community-Discussion-Forum-Real-Time-Chat.git
+cd Community-Discussion-Forum-Real-Time-Chat
+```
 
-### A. Install the root helper and configure backend environment
+### 2. Install dependencies
 
 ```powershell
 npm install
-Copy-Item backend/.env.example backend/.env
+npm install --prefix backend
+npm install --prefix frontend
 ```
 
-### B. Install backend packages
+### 3. Configure the backend
+
+Create a file named `backend/.env` and add your own values:
+
+```env
+PORT=5000
+CLIENT_URL=http://localhost:5173
+DATABASE_URL="your-Neon-pooled-connection-string"
+DIRECT_URL="your-Neon-direct-connection-string"
+JWT_SECRET="your-long-random-secret"
+```
+
+In Neon, copy the pooled connection string for `DATABASE_URL` and the direct (non-pooled) connection string for `DIRECT_URL`. Keep the complete connection strings private. Do not commit `.env` or share database passwords.
+
+Generate a strong JWT secret with:
 
 ```powershell
-npm install --prefix backend
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 ```
 
-For local learning, the example JWT secret works. Before deployment, replace it with a long random secret. Keep `.env` private; never upload it to GitHub.
+### 4. Configure the frontend
 
-### C. Create the local SQLite database and demo data
+Create `frontend/.env` with:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+### 5. Prepare the database
+
+From the project root, run:
 
 ```powershell
 npm run db:push --prefix backend
 npm run db:seed --prefix backend
 ```
 
-Prisma creates `backend/prisma/dev.db` automatically. This is just a local file; you do not need to install or start a database server.
+This applies the Prisma schema to the PostgreSQL database and inserts the demo seed data. Run the seed command only when you want the seed records created.
 
-### D. Install frontend packages
-
-```powershell
-npm install --prefix frontend
-```
-
-### E. Start both applications
+### 6. Start the application
 
 ```powershell
 npm run dev
 ```
 
-Open the frontend at **http://localhost:5173**. The backend API runs at **http://localhost:5000**. You can check the API at `http://localhost:5000/api/health`.
-
-If PowerShell blocks a script, use the npm commands exactly as written (do not add `.ps1`).
+Open **http://localhost:5173**. The backend API runs at **http://localhost:5000** and its health endpoint is **http://localhost:5000/api/health**.
 
 ## Demo account
 
-After running the seed command:
+The seed script creates the following administrator account:
 
-- Email: `admin@community.local`
-- Password: `Admin123!`
+- **Email:** `admin@community.local`
+- **Password:** `Admin123!`
 
-Register a second normal member account to test posting, chat, replies and member-to-member direct messages. Change the demo admin password and JWT secret before any public deployment.
+Change this password immediately after first login, especially before sharing the deployed application. Use a unique JWT secret in every deployed environment.
+
+## Deployment configuration
+
+The project is deployed with Vercel, Render and Neon.
+
+### Neon (PostgreSQL)
+
+- Create a Neon project and database.
+- Use the pooled connection string for `DATABASE_URL`.
+- Use the direct connection string for `DIRECT_URL`.
+- The Prisma datasource uses PostgreSQL and reads both variables from the backend environment.
+
+### Render (backend)
+
+- Create a **Web Service** connected to this GitHub repository.
+- Set the **Root Directory** to `backend`.
+- **Build Command:** `npm install`
+- **Start Command:** `npm start`
+- Add these environment variables:
+  - `DATABASE_URL`: Neon pooled connection string
+  - `DIRECT_URL`: Neon direct connection string
+  - `JWT_SECRET`: strong random secret
+  - `CLIENT_URL`: comma-separated list of allowed Vercel frontend origins
+
+The Express app is configured to trust the Render proxy. Neon Free compute may suspend after inactivity and automatically wake when a new database connection is made.
+
+### Vercel (frontend)
+
+- Import the same GitHub repository into Vercel.
+- Set the **Root Directory** to `frontend`.
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- Add the environment variable:
+  - `VITE_API_URL=https://community-discussion-forum-real-time-chat.onrender.com/api`
+
+After changing environment variables, redeploy the relevant service.
 
 ## Useful commands
 
-Run from the project root:
+Run these from the repository root:
 
 ```powershell
-npm run dev                         # Run frontend + backend together
-npm run build                       # Build the frontend for production
-npm start                           # Start backend only (after setup)
-npm run db:push --prefix backend    # Apply Prisma schema to local SQLite DB
-npm run db:seed --prefix backend    # Add demo admin, categories and channels
-npm test --prefix backend           # Run backend smoke tests
+npm run dev                         # Run frontend and backend together
+npm run build                       # Build the frontend
+npm start                           # Start the backend
+npm run db:push --prefix backend    # Apply Prisma schema to PostgreSQL
+npm run db:seed --prefix backend    # Seed demo data
+npm test --prefix backend           # Run backend tests
 ```
-
-To run just one part, use `npm run dev --prefix backend` or `npm run dev --prefix frontend` in separate terminals.
 
 ## Folder structure
 
 ```text
-Community-Discussion-Forum-Pro/
+Community-Discussion-Forum-Real-Time-Chat/
 ├── frontend/
 │   ├── public/
 │   ├── src/
-│   │   ├── components/       # Shared layout and post cards
-│   │   ├── context/           # Authentication state
-│   │   ├── pages/             # Feed, chat, profile, admin, etc.
-│   │   ├── api.js             # API client
-│   │   ├── main.jsx           # Routes and React entry point
-│   │   └── styles.css         # Responsive UI styles
-│   ├── index.html
+│   │   ├── components/       # Shared layout and post components
+│   │   ├── context/          # Authentication state
+│   │   ├── pages/            # Feed, chat, profile and admin pages
+│   │   ├── api.js            # Frontend API client
+│   │   ├── main.jsx          # React entry point and routes
+│   │   └── styles.css        # Responsive styles
+│   ├── .env                  # Local frontend variables (not committed)
 │   └── package.json
 ├── backend/
 │   ├── prisma/
-│   │   ├── schema.prisma      # Database models and relations
-│   │   └── seed.js            # Demo account, categories, channels
-│   ├── src/server.js          # REST API and Socket.IO server
-│   ├── uploads/               # Local image uploads
-│   ├── .env.example
+│   │   ├── schema.prisma     # PostgreSQL data models
+│   │   └── seed.js           # Demo account and starter data
+│   ├── src/server.js         # REST API and Socket.IO server
+│   ├── .env                  # Local backend variables (not committed)
 │   └── package.json
-├── package.json               # Runs both apps together
+├── package.json              # Root development scripts
 └── README.md
 ```
 
-## Main API routes
+## API overview
 
-- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
-- `GET /api/categories`, `POST /api/categories`
-- `GET/POST /api/posts`, `GET/PATCH/DELETE /api/posts/:id`
-- `POST /api/posts/:id/vote`, `/bookmark`, `/comments`, `/report`
-- `GET /api/bookmarks`, `GET /api/users`, `PATCH /api/users/me`
-- `GET /api/chat/rooms`, `POST /api/chat/dm`, `GET /api/chat/rooms/:id/messages`
-- `GET /api/notifications`, `PATCH /api/notifications/read`
-- `GET /api/moderation/reports`, `PATCH /api/moderation/reports/:id`
-- `GET /api/admin/stats`, `PATCH /api/admin/users/:id/role`, `/ban`
-- `POST /api/upload`
+- Authentication: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
+- Categories: `GET /api/categories`, `POST /api/categories`
+- Posts: `GET/POST /api/posts`, `GET/PATCH/DELETE /api/posts/:id`
+- Post actions: `POST /api/posts/:id/vote`, `/bookmark`, `/comments`, `/report`
+- Bookmarks and users: `GET /api/bookmarks`, `GET /api/users`, `PATCH /api/users/me`
+- Chat: `GET /api/chat/rooms`, `POST /api/chat/dm`, `GET /api/chat/rooms/:id/messages`
+- Notifications: `GET /api/notifications`, `PATCH /api/notifications/read`
+- Moderation: `GET /api/moderation/reports`, `PATCH /api/moderation/reports/:id`
+- Admin: `GET /api/admin/stats`, `PATCH /api/admin/users/:id/role`, `/ban`
+- Uploads: `POST /api/upload`
 
-Socket.IO events: `room:join`, `room:leave`, `message:send`, `message:new`, `typing:start`, `typing:stop`, `typing:update`, `presence:update`.
+Socket.IO events include `room:join`, `room:leave`, `message:send`, `message:new`, `typing:start`, `typing:stop`, `typing:update` and `presence:update`.
 
 ## Testing checklist
 
-1. Register a member account and log out/in.
-2. Create a post with a category and comma-separated tags.
-3. Search by a word in the title/body and filter by category.
-4. Open a post, add a comment, then reply to that comment.
-5. Upvote/downvote and bookmark a post; open Saved posts.
-6. Open a second browser/incognito session with another member and test a public channel. Messages should arrive without refreshing.
-7. Start a DM by selecting a member in the chat sidebar.
-8. Report a post as a member; sign in as admin and dismiss or remove it.
-9. In the admin dashboard, change a member role and test ban/unban.
-10. Edit your profile and check mobile layout using browser developer tools.
+1. Register a member account and log in.
+2. Create a post with a category and tags.
+3. Search for a post and filter by category.
+4. Add a comment and reply to it.
+5. Upvote/downvote and bookmark a post.
+6. Open a second browser session with another member and test real-time room messages.
+7. Start a direct message with another member.
+8. Report a post and review it using a moderator/admin account.
+9. Test member role changes and ban/unban from the admin dashboard.
+10. Check the layout on a mobile-sized screen.
 
-## Important implementation notes / limitations
+## Notes and limitations
 
-- This is a local single-server student project. Socket.IO presence is held in server memory; it resets when the backend restarts and is not designed for multi-server scaling.
-- SQLite is appropriate for a local demonstration. For production/high traffic, move to PostgreSQL and add a shared presence adapter such as Redis.
-- Notifications currently cover replies to a user's posts. Mention/DM notification workflows can be added as a next iteration.
-- Upload endpoint accepts images up to 3 MB and stores them locally; the current UI does not yet provide a rich attachment editor.
-- Email verification, password reset email, refresh-token rotation, audit logs, automated moderation and production deployment hardening are not included. Do not expose the demo credentials or development JWT secret publicly.
-- Search uses SQLite/Prisma text contains filters; Meilisearch is an optional future upgrade.
+- Socket.IO presence is stored in backend memory. It resets when the backend restarts and is not designed for multi-instance scaling without a shared adapter.
+- Neon Free compute can automatically suspend after inactivity and wake when a new connection is requested.
+- The upload endpoint stores files locally on the backend. Local filesystem uploads may not persist across Render redeploys/restarts; use persistent object storage for durable production uploads.
+- Notifications currently cover replies to a user's posts.
+- Email verification, password-reset email, refresh-token rotation, audit logs and automated moderation are not implemented.
+- This is a student project and should receive additional security, storage and scaling work before production use with sensitive or high-volume workloads.
 
 ## GitHub safety
 
-Before pushing, confirm `backend/.env`, `backend/prisma/dev.db`, uploaded user files and `node_modules` are not staged. The included `.gitignore` excludes these. Never commit real passwords, secrets or personal user data.
+Never commit `backend/.env`, `frontend/.env`, database credentials, JWT secrets, local database files, uploaded user content or `node_modules`. Keep secrets in the hosting providers' environment-variable settings. Change the seeded admin password before publicly sharing the application.
